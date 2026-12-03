@@ -133,8 +133,8 @@ importers:
         specifier: ^1.37.0
         version: 1.38.0(@modelcontextprotocol/sdk@1.32.2(supports-color@8.1.1)(zod@4.6.7))(supports-color@8.1.1)
       '@modelcontextprotocol/express':
-        specifier: ^2.0.0
-        version: 2.0.0(@modelcontextprotocol/server@2.4.0)(express@5.1.0(supports-color@8.1.1))
+        specifier: ^2.0.2
+        version: 2.0.2(@modelcontextprotocol/server@2.4.0)(express@5.1.0(supports-color@8.1.1))
       '@modelcontextprotocol/node':
         specifier: ^2.1.0
         version: 2.1.2(@modelcontextprotocol/server@2.4.0)
@@ -1948,11 +1948,11 @@ packages:
     resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
     engines: {node: '>=20'}
 
-  '@modelcontextprotocol/express@2.0.0':
-    resolution: {integrity: sha512-Snlr8j9FR9LcVvEJPF7qJ7d5zTL4Bes2dk7RcacN9eSZ7OLohwxqhEvWu1+UxELyScgLbLLOdeVEGdwKI1iwVQ==}
+  '@modelcontextprotocol/express@2.0.2':
+    resolution: {integrity: sha512-lUvfV7gT/tgP8nLRs0ajUtgL+MlMNWWHAls5c9cf4PyBexq3EgmhWWrS4irQOC9OoKuUsHHcNjUw9urhHz542g==}
     engines: {node: '>=20'}
     peerDependencies:
-      '@modelcontextprotocol/server': ^2.0.0
+      '@modelcontextprotocol/server': ^2.3.0
       express: ^4.18.0 || ^5.0.0
 
   '@modelcontextprotocol/node@2.1.2':
@@ -10768,7 +10768,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@modelcontextprotocol/express@2.0.0(@modelcontextprotocol/server@2.4.0)(express@5.1.0(supports-color@8.1.1))':
+  '@modelcontextprotocol/express@2.0.2(@modelcontextprotocol/server@2.4.0)(express@5.1.0(supports-color@8.1.1))':
     dependencies:
       '@modelcontextprotocol/server': 2.4.0
       cors: 2.8.5
