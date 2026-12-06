@@ -5921,9 +5921,6 @@ packages:
   lodash.uniq@4.5.0:
     resolution: {integrity: sha512-xfBaXQd9ryd9dlSDvnvI0lvxfLJlYAZzXomUYzLKtUeOQvOP5piqAWuGtrhWeqaXK9hhoM/iyJc5AV+XfsX3HQ==}
 
-  lodash@4.17.21:
-    resolution: {integrity: sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgXZNrsQ+LFTGHVxVjcXPs17LhbZVGedAJv8XZ1tvj5FvSg==}
-
   lodash@4.18.1:
     resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
 
@@ -13886,7 +13883,7 @@ snapshots:
       firebase-admin: 13.4.0(encoding@0.1.13)(supports-color@8.1.1)
       firebase-functions: 7.0.0(firebase-admin@13.4.0(encoding@0.1.13)(supports-color@8.1.1))(supports-color@8.1.1)
       jest: 30.5.2(@types/node@22.15.30)(supports-color@8.1.1)(ts-node@10.9.2(@types/node@22.15.30)(typescript@5.8.3))
-      lodash: 4.17.21
+      lodash: 4.18.1
       ts-deepmerge: 2.0.7
 
   firebase-functions@7.0.0(firebase-admin@13.4.0(encoding@0.1.13)(supports-color@8.1.1))(supports-color@8.1.1):
@@ -13942,7 +13939,7 @@ snapshots:
       jsonwebtoken: 9.0.2
       leven: 3.1.0
       libsodium-wrappers: 0.7.15
-      lodash: 4.17.21
+      lodash: 4.18.1
       lsofi: 1.0.0
       marked: 13.0.3
       marked-terminal: 7.3.0(marked@13.0.3)
@@ -16037,8 +16034,6 @@ snapshots:
   lodash.snakecase@4.1.1: {}
 
   lodash.uniq@4.5.0: {}
-
-  lodash@4.17.21: {}
 
   lodash@4.18.1: {}
 
