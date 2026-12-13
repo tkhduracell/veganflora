@@ -1,11 +1,19 @@
 // Offline app shell for Veganflora. Data offline is handled by Firestore's persistent cache, not here.
-// The build version arrives as ?v=<git describe> (see src/main.ts), so every deploy installs a fresh
-// worker and drops the previous caches.
-const VERSION = new URL(self.location).searchParams.get("v") || "dev"
-const CACHE = `veganflora-${VERSION}`
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.ico", "/icons/icon-192.png", "/splash/splash.webp"]
-// Vue CLI emits content-hashed files under these folders, so a cached copy never goes stale.
-const HASHED = /^\/(js|css|img|fonts)\//
+// The build stamps the git version over __BUILD_VERSION__ (vue.config.js), so every deploy changes this
+// file's bytes: the browser installs the new worker, which drops the previous cache.
+const CACHE = "veganflora-__BUILD_VERSION__"
+const SHELL = ["/", "/manifest.webmanifest", "/favicon.ico", "/icons/icon-192.png"]
+// Content-hashed Vue CLI output (keep in step with the immutable header in firebase.json), plus icons and
+// splash, which only change with a deploy. Served cache-first.
+const CACHE_FIRST = /^\/(js|css|img|fonts|icons|splash)\//
+
+const store = (key) => (response) => {
+	if (response.ok) {
+		const copy = response.clone()
+		caches.open(CACHE).then((cache) => cache.put(key, copy))
+	}
+	return response
+}
 
 self.addEventListener("install", (event) => {
 	event.waitUntil(
@@ -18,12 +26,14 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
 	event.waitUntil(
-		caches
-			.keys()
-			.then((keys) =>
-				Promise.all(keys.filter((k) => k.startsWith("veganflora-") && k !== CACHE).map((k) => caches.delete(k))),
-			)
-			.then(() => self.clients.claim()),
+		Promise.all([
+			self.registration.navigationPreload?.enable(),
+			caches
+				.keys()
+				.then((keys) =>
+					Promise.all(keys.filter((k) => k.startsWith("veganflora-") && k !== CACHE).map((k) => caches.delete(k))),
+				),
+		]).then(() => self.clients.claim()),
 	)
 })
 
@@ -37,32 +47,17 @@ self.addEventListener("fetch", (event) => {
 	if (request.mode === "navigate") {
 		// Network first so a deploy shows up at once; the cached shell when offline (SPA, so any route is "/").
 		event.respondWith(
-			fetch(request)
-				.then((response) => {
-					if (response.ok) {
-						const copy = response.clone()
-						caches.open(CACHE).then((cache) => cache.put("/", copy))
-					}
-					return response
-				})
-				.catch(() => caches.match("/")),
+			Promise.resolve(event.preloadResponse)
+				.then((preloaded) => preloaded || fetch(request))
+				.then(store("/"))
+				.catch(() => caches.match("/", { cacheName: CACHE })),
 		)
 		return
 	}
 
-	if (HASHED.test(url.pathname) || /^\/(icons|splash)\//.test(url.pathname)) {
+	if (CACHE_FIRST.test(url.pathname)) {
 		event.respondWith(
-			caches.match(request).then(
-				(hit) =>
-					hit ||
-					fetch(request).then((response) => {
-						if (response.ok) {
-							const copy = response.clone()
-							caches.open(CACHE).then((cache) => cache.put(request, copy))
-						}
-						return response
-					}),
-			),
+			caches.match(request, { cacheName: CACHE }).then((hit) => hit || fetch(request).then(store(request))),
 		)
 	}
 })

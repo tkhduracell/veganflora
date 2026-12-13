@@ -65,9 +65,7 @@ icon("maskable-512.png", 512)
 icon("apple-touch-icon.png", 180) // iOS applies its own mask and ignores transparency
 icon("icon-192.png", 192, { crop: 1700, rounded: true })
 icon("icon-512.png", 512, { crop: 1700, rounded: true })
-icon("favicon-32.png", 32, { crop: 1500, rounded: true })
-const tiny = [16, 48].map((s) => icon(`favicon-${s}.png`, s, { crop: 1500, rounded: true }))
-
-convert(`${OUT}/favicon-16.png`, `${OUT}/favicon-32.png`, `${OUT}/favicon-48.png`, "public/favicon.ico")
-for (const f of tiny) rmSync(f)
+const favicons = [16, 32, 48].map((s) => icon(`favicon-${s}.png`, s, { crop: 1500, rounded: true }))
+convert(...favicons, "public/favicon.ico")
+for (const f of favicons) rmSync(f)
 console.log("icons written to", OUT)

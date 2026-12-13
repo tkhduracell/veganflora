@@ -23,5 +23,13 @@ module.exports = {
 			args[0].title = process.env.NODE_ENV === "production" ? "Veganflora" : `Veganflora - ${process.env.NODE_ENV}`
 			return args
 		})
+		// Stamp the build version into the service worker so each deploy changes its bytes.
+		config.plugin("copy").tap(([options]) => {
+			options.patterns[0].transform = (content, path) =>
+				path.endsWith("service-worker.js")
+					? content.toString().replaceAll("__BUILD_VERSION__", process.env.VUE_APP_GIT_VERSION)
+					: content
+			return [options]
+		})
 	},
 }

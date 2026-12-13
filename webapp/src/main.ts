@@ -22,9 +22,8 @@ new Vue({
 
 if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
 	window.addEventListener("load", () => {
-		const version = encodeURIComponent(process.env.VUE_APP_GIT_VERSION ?? "dev")
 		navigator.serviceWorker
-			.register(`/service-worker.js?v=${version}`)
+			.register("/service-worker.js")
 			.catch((err) => console.warn("Service worker registration failed", err))
 	})
 }

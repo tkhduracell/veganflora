@@ -16,7 +16,7 @@
     <style>
       /* Boot splash: lives inside #app, so Vue replaces it on mount. */
       .boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #fff; }
-      .boot img { width: 176px; height: 176px; border-radius: 40px; box-shadow: 0 6px 24px rgba(52, 105, 79, 0.18); }
+      .boot img { border-radius: 40px; box-shadow: 0 6px 24px rgba(52, 105, 79, 0.18); }
     </style>
     <title><%= htmlWebpackPlugin.options.title %></title>
   </head>
@@ -28,7 +28,7 @@
       <div class="boot">
         <picture>
           <source srcset="<%= BASE_URL %>splash/splash-static.webp" media="(prefers-reduced-motion: reduce)">
-          <img src="<%= BASE_URL %>splash/splash.webp" alt="" width="160" height="160">
+          <img src="<%= BASE_URL %>splash/splash.webp" alt="" width="176" height="176">
         </picture>
       </div>
     </div>

@@ -164,7 +164,7 @@ The `firebase.json` predeploy hooks handle:
 
 - The webapp is an installable PWA: `webapp/public/manifest.webmanifest`, iOS/theme meta tags in `webapp/public/index.html`, and a hand-written service worker `webapp/public/service-worker.js` (registered in `src/main.ts`, production builds only).
 - The service worker caches only the app shell: navigations are network-first with the cached `/` as offline fallback, content-hashed `js/css/img/fonts` and `icons/` are cache-first. Recipe data offline comes from Firestore's persistent cache.
-- It is registered as `/service-worker.js?v=<git describe>`, so each deploy installs a new worker that drops the old caches. `firebase.json` serves it with `no-cache`.
+- `vue.config.js` stamps `git describe` over `__BUILD_VERSION__` in the worker when copying `public/`, so each deploy changes its bytes and the browser installs a new worker that drops the old cache. `firebase.json` serves it with `no-cache`. The cache-first folder list must match the `immutable` header in `firebase.json`.
 - Icons: all sizes are generated from `webapp/scripts/icon-source.jpg` by `node scripts/gen-icons.mjs` (run from `webapp/`, needs ImageMagick). Replace the source image to change the icon; never edit the PNGs.
 - Boot splash: `public/index.html` shows `public/splash/splash.webp` (animated, reduced-motion users get `splash-static.webp`) inside `#app` until Vue mounts. Made from a 640x360 GIF with `ffmpeg -i in.gif -vf "crop=360:360:140:0,scale=240:240:flags=lanczos" -c:v libwebp_anim -q:v 75 -loop 0 -compression_level 6 splash.webp`.
 
