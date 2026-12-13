@@ -5,7 +5,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 
 import { defineSecret } from "firebase-functions/params";
-import { HttpsOptions, onCall } from "firebase-functions/https";
+import { HttpsError, HttpsOptions, onCall } from "firebase-functions/https";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 
 const apiKey = defineSecret("GEMINI_API_KEY");
@@ -17,6 +17,7 @@ const cors: HttpsOptions["cors"] = "https://veganflora.web.app";
 import { GoogleGenAI, Type } from "@google/genai";
 
 import { contentHash, embed, embeddingText, needsEmbedding } from "./embedding.js";
+import { toImportError } from "./errors.js";
 
 initializeApp();
 
@@ -193,7 +194,10 @@ export async function fetchAndSummarize(url: string): Promise<string> {
 		},
 	});
 	if (!response.ok) {
-		throw new Error(`HTTP-fel! Status: ${response.status}`);
+		throw new HttpsError(
+			"failed-precondition",
+			`Kunde inte hämta receptsidan (HTTP ${response.status}).`,
+		);
 	}
 	const text = await response.text();
 
@@ -210,7 +214,7 @@ export const importUrl = onCall(
 			return summary;
 		} catch (error) {
 			logger.error("An error in importUrl:", error);
-			throw error;
+			throw toImportError(error);
 		}
 	},
 );
@@ -224,7 +228,7 @@ export const importText = onCall(
 			return summary;
 		} catch (error) {
 			logger.error("An error in importText:", error);
-			throw error;
+			throw toImportError(error);
 		}
 	},
 );
@@ -243,7 +247,7 @@ export const importImage = onCall(
 			return summary;
 		} catch (error) {
 			logger.error("An error in importImage:", error);
-			throw error;
+			throw toImportError(error);
 		}
 	},
 );
