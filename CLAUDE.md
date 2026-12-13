@@ -166,6 +166,7 @@ The `firebase.json` predeploy hooks handle:
 - The service worker caches only the app shell: navigations are network-first with the cached `/` as offline fallback, content-hashed `js/css/img/fonts` and `icons/` are cache-first. Recipe data offline comes from Firestore's persistent cache.
 - It is registered as `/service-worker.js?v=<git describe>`, so each deploy installs a new worker that drops the old caches. `firebase.json` serves it with `no-cache`.
 - Icons: all sizes are generated from `webapp/scripts/icon-source.jpg` by `node scripts/gen-icons.mjs` (run from `webapp/`, needs ImageMagick). Replace the source image to change the icon; never edit the PNGs.
+- Boot splash: `public/index.html` shows `public/splash/splash.webp` (animated, reduced-motion users get `splash-static.webp`) inside `#app` until Vue mounts. Made from a 640x360 GIF with `ffmpeg -i in.gif -vf "crop=360:360:140:0,scale=240:240:flags=lanczos" -c:v libwebp_anim -q:v 75 -loop 0 -compression_level 6 splash.webp`.
 
 ### Important File Locations
 

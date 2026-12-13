@@ -13,13 +13,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Veganflora">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <style>
+      /* Boot splash: lives inside #app, so Vue replaces it on mount. */
+      .boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #fff; }
+      .boot img { width: 176px; height: 176px; border-radius: 40px; box-shadow: 0 6px 24px rgba(52, 105, 79, 0.18); }
+    </style>
     <title><%= htmlWebpackPlugin.options.title %></title>
   </head>
   <body>
     <noscript>
       <strong>We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
     </noscript>
-    <div id="app"></div>
+    <div id="app">
+      <div class="boot">
+        <picture>
+          <source srcset="<%= BASE_URL %>splash/splash-static.webp" media="(prefers-reduced-motion: reduce)">
+          <img src="<%= BASE_URL %>splash/splash.webp" alt="" width="160" height="160">
+        </picture>
+      </div>
+    </div>
     <!-- built files will be auto injected -->
   </body>
 </html>
