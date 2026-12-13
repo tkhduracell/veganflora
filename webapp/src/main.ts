@@ -1,5 +1,5 @@
-import Vue from "vue"
 import { BootstrapVue, IconsPlugin } from "bootstrap-vue"
+import Vue from "vue"
 
 import router from "./router"
 
@@ -19,3 +19,11 @@ new Vue({
 	router,
 	render: (h) => h(App),
 }).$mount("#app")
+
+if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+	window.addEventListener("load", () => {
+		navigator.serviceWorker
+			.register("/service-worker.js")
+			.catch((err) => console.warn("Service worker registration failed", err))
+	})
+}

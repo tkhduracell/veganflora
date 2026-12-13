@@ -160,6 +160,14 @@ The `firebase.json` predeploy hooks handle:
 - Functions use ES modules; import statements required
 - Vue components use Options API (Vue 2.7)
 
+### PWA
+
+- The webapp is an installable PWA: `webapp/public/manifest.webmanifest`, iOS/theme meta tags in `webapp/public/index.html`, and a hand-written service worker `webapp/public/service-worker.js` (registered in `src/main.ts`, production builds only).
+- The service worker caches only the app shell: install caches `/` plus the `js/`/`css/` bundles it references (so the first visit already works offline); navigations are network-first with the cached `/` as offline fallback, and content-hashed `js/css/img/fonts` plus `icons/` and `splash/` are cache-first. HTML is never stored under an asset path (Firebase's SPA rewrite answers unknown paths with `index.html`). Recipe data offline comes from Firestore's persistent cache.
+- `vue.config.js` stamps `git describe` plus the build timestamp over `__BUILD_VERSION__` in the worker when copying `public/`, so each deploy changes its bytes and the browser installs a new worker that drops the old cache. `firebase.json` serves the worker, the manifest and `index.html` (extensionless routes) with `no-cache`; only `js/css/img/fonts` are `immutable`, as those are the only content-hashed folders.
+- Icons: all sizes are generated from `webapp/scripts/icon-source.jpg` by `node scripts/gen-icons.mjs` (run from `webapp/`, needs ImageMagick). Replace the source image to change the icon; never edit the PNGs.
+- Boot splash: `public/index.html` shows `public/splash/splash.webp` (animated, reduced-motion users get `splash-static.webp`) inside `#app` until Vue mounts. Made from a 640x360 GIF with `ffmpeg -i in.gif -vf "crop=360:360:140:0,scale=240:240:flags=lanczos" -c:v libwebp_anim -q:v 75 -loop 0 -compression_level 6 splash.webp`.
+
 ### Important File Locations
 
 - Firebase config: `firebase.json`, `.firebaserc`
