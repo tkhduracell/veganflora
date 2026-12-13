@@ -165,7 +165,7 @@ The `firebase.json` predeploy hooks handle:
 - The webapp is an installable PWA: `webapp/public/manifest.webmanifest`, iOS/theme meta tags in `webapp/public/index.html`, and a hand-written service worker `webapp/public/service-worker.js` (registered in `src/main.ts`, production builds only).
 - The service worker caches only the app shell: navigations are network-first with the cached `/` as offline fallback, content-hashed `js/css/img/fonts` and `icons/` are cache-first. Recipe data offline comes from Firestore's persistent cache.
 - It is registered as `/service-worker.js?v=<git describe>`, so each deploy installs a new worker that drops the old caches. `firebase.json` serves it with `no-cache`.
-- Icons: edit the glyph in `webapp/scripts/gen-icons.mjs` and run `npx -p playwright node scripts/gen-icons.mjs` from `webapp/` (needs ImageMagick for `favicon.ico`); never edit the PNGs.
+- Icons: all sizes are generated from `webapp/scripts/icon-source.jpg` by `node scripts/gen-icons.mjs` (run from `webapp/`, needs ImageMagick). Replace the source image to change the icon; never edit the PNGs.
 
 ### Important File Locations
 

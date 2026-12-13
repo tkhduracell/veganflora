@@ -1,53 +1,73 @@
-// Regenerates every app icon in public/ from the glyph below. Edit the glyph here, never the PNGs.
-// Usage (from webapp/): node scripts/gen-icons.mjs   — needs `playwright` resolvable (e.g. `npx -p playwright node ...`)
-// and ImageMagick (`convert`) for favicon.ico.
+// Regenerates every app icon in public/ from scripts/icon-source.jpg (2048x2048, motif centred).
+// Replace the source image to change the icon; never edit the PNGs.
+// Usage (from webapp/): node scripts/gen-icons.mjs   — needs ImageMagick (`convert`).
 import { execFileSync } from "node:child_process"
-import { mkdirSync, writeFileSync } from "node:fs"
-import { createRequire } from "node:module"
+import { mkdirSync, rmSync } from "node:fs"
 
-const { chromium } = createRequire(import.meta.url)("playwright")
+const SRC = "scripts/icon-source.jpg"
+const BG = "#F4F0E5" // the source's cream; JPEG noise around it is flattened to this exact colour
+const OUT = "public/icons"
+mkdirSync(OUT, { recursive: true })
 
-const GREEN = "#2b8a3e"
-const GLYPH = `
-  <path d="M144 362c-4-136 84-226 248-240 6 170-86 246-248 240z" fill="#fff"/>
-  <path d="M172 334c46-60 100-112 172-160" fill="none" stroke="${GREEN}" stroke-width="14" stroke-linecap="round"/>
-  <path d="M146 360l-32 32" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>`
+const convert = (...args) => execFileSync("convert", args.map(String))
 
-// rounded: transparent corners (purpose "any", favicons). Full bleed: maskable + apple-touch (the OS applies the mask).
-// scale shrinks the glyph around the centre so it stays inside the maskable safe zone (80% circle).
-const svg = ({ rounded, scale = 1 }) =>
-	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="${rounded ? 112 : 0}" fill="${GREEN}"/>
-  <g transform="translate(256 256) scale(${scale}) translate(-256 -256)">${GLYPH}
-  </g>
-</svg>
-`
-
-const out = "public/icons"
-mkdirSync(out, { recursive: true })
-writeFileSync(`${out}/icon.svg`, svg({ rounded: true }))
-
-const targets = [
-	["icon-192.png", 192, { rounded: true }],
-	["icon-512.png", 512, { rounded: true }],
-	["maskable-192.png", 192, { rounded: false, scale: 0.8 }],
-	["maskable-512.png", 512, { rounded: false, scale: 0.8 }],
-	["apple-touch-icon.png", 180, { rounded: false, scale: 0.9 }],
-	["favicon-16.png", 16, { rounded: true }],
-	["favicon-32.png", 32, { rounded: true }],
-	["favicon-48.png", 48, { rounded: true }],
-]
-
-const browser = await chromium.launch()
-const page = await browser.newPage()
-for (const [name, size, opts] of targets) {
-	await page.setViewportSize({ width: size, height: size })
-	const body = svg(opts).replace("<svg ", `<svg width="${size}" height="${size}" `)
-	await page.setContent(`<html><body style="margin:0;background:transparent">${body}</body></html>`)
-	await page.screenshot({ path: `${out}/${name}`, omitBackground: true })
+// crop: centred square taken from the 2048 source. The motif is ~1360px tall, so 2048 keeps it inside the
+// maskable safe zone (80% circle) and smaller crops make it fill more of the tile where no mask is applied.
+// rounded: transparent rounded corners, for purpose "any" and favicons.
+const icon = (name, size, { crop = 2048, rounded = false } = {}) => {
+	const file = `${OUT}/${name}`
+	convert(
+		SRC,
+		"-fuzz",
+		"4%",
+		"-fill",
+		BG,
+		"-opaque",
+		BG,
+		"-gravity",
+		"center",
+		"-crop",
+		`${crop}x${crop}+0+0`,
+		"+repage",
+		"-filter",
+		"Lanczos",
+		"-resize",
+		`${size}x${size}`,
+		"-strip",
+		file,
+	)
+	if (rounded) {
+		const r = Math.round(size * 0.22)
+		convert(
+			file,
+			"(",
+			"-size",
+			`${size}x${size}`,
+			"xc:none",
+			"-fill",
+			"white",
+			"-draw",
+			`roundrectangle 0,0,${size - 1},${size - 1},${r},${r}`,
+			")",
+			"-alpha",
+			"set",
+			"-compose",
+			"DstIn",
+			"-composite",
+			file,
+		)
+	}
+	return file
 }
-await browser.close()
 
-execFileSync("convert", [16, 32, 48].map((s) => `${out}/favicon-${s}.png`).concat("public/favicon.ico"))
-for (const s of [16, 48]) execFileSync("rm", [`${out}/favicon-${s}.png`])
-console.log("icons written to", out)
+icon("maskable-192.png", 192)
+icon("maskable-512.png", 512)
+icon("apple-touch-icon.png", 180) // iOS applies its own mask and ignores transparency
+icon("icon-192.png", 192, { crop: 1700, rounded: true })
+icon("icon-512.png", 512, { crop: 1700, rounded: true })
+icon("favicon-32.png", 32, { crop: 1500, rounded: true })
+const tiny = [16, 48].map((s) => icon(`favicon-${s}.png`, s, { crop: 1500, rounded: true }))
+
+convert(`${OUT}/favicon-16.png`, `${OUT}/favicon-32.png`, `${OUT}/favicon-48.png`, "public/favicon.ico")
+for (const f of tiny) rmSync(f)
+console.log("icons written to", OUT)

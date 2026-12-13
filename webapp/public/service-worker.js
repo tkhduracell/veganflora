@@ -3,7 +3,7 @@
 // worker and drops the previous caches.
 const VERSION = new URL(self.location).searchParams.get("v") || "dev"
 const CACHE = `veganflora-${VERSION}`
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.ico", "/icons/icon-192.png", "/icons/icon.svg"]
+const SHELL = ["/", "/manifest.webmanifest", "/favicon.ico", "/icons/icon-192.png"]
 // Vue CLI emits content-hashed files under these folders, so a cached copy never goes stale.
 const HASHED = /^\/(js|css|img|fonts)\//
 
