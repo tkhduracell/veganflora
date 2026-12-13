@@ -27,7 +27,12 @@ module.exports = {
 		config.plugin("copy").tap(([options]) => {
 			options.patterns[0].transform = (content, path) =>
 				path.endsWith("service-worker.js")
-					? content.toString().replaceAll("__BUILD_VERSION__", process.env.VUE_APP_GIT_VERSION)
+					? content
+							.toString()
+							.replaceAll(
+								"__BUILD_VERSION__",
+								`${process.env.VUE_APP_GIT_VERSION}-${process.env.VUE_APP_BUILD_TIMESTAMP}`,
+							)
 					: content
 			return [options]
 		})
