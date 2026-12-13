@@ -160,6 +160,13 @@ The `firebase.json` predeploy hooks handle:
 - Functions use ES modules; import statements required
 - Vue components use Options API (Vue 2.7)
 
+### PWA
+
+- The webapp is an installable PWA: `webapp/public/manifest.webmanifest`, iOS/theme meta tags in `webapp/public/index.html`, and a hand-written service worker `webapp/public/service-worker.js` (registered in `src/main.ts`, production builds only).
+- The service worker caches only the app shell: navigations are network-first with the cached `/` as offline fallback, content-hashed `js/css/img/fonts` and `icons/` are cache-first. Recipe data offline comes from Firestore's persistent cache.
+- It is registered as `/service-worker.js?v=<git describe>`, so each deploy installs a new worker that drops the old caches. `firebase.json` serves it with `no-cache`.
+- Icons: edit the glyph in `webapp/scripts/gen-icons.mjs` and run `npx -p playwright node scripts/gen-icons.mjs` from `webapp/` (needs ImageMagick for `favicon.ico`); never edit the PNGs.
+
 ### Important File Locations
 
 - Firebase config: `firebase.json`, `.firebaserc`
